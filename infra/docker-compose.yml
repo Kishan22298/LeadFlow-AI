@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.4.13
-    container_name: leadflow-mysql
+    container_name: "${MYSQL_CONTAINER_NAME:-leadflow-mysql}"
     restart: unless-stopped
 
     environment:
@@ -29,19 +29,19 @@ services:
 
   n8n:
     image: n8nio/n8n:3.6.2
-    container_name: leadflow-n8n
+    container_name: "${N8N_CONTAINER_NAME:-leadflow-n8n}"
     restart: unless-stopped
 
     ports:
-      - "127.0.0.1:5678:5678"
+      - "127.0.0.1:${N8N_HOST_PORT:-5678}:5678"
 
     environment:
       N8N_HOST: localhost
       N8N_PORT: 5678
       N8N_PROTOCOL: http
       N8N_SECURE_COOKIE: "false"
-      N8N_EDITOR_BASE_URL: http://localhost:5678/
-      N8N_WEBHOOK_URL: http://localhost:5678/
+      N8N_EDITOR_BASE_URL: "${N8N_EDITOR_BASE_URL:-http://localhost:5678/}"
+      N8N_WEBHOOK_URL: "${N8N_WEBHOOK_URL:-http://localhost:5678/}"
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?N8N_ENCRYPTION_KEY is required}
       GENERIC_TIMEZONE: Asia/Kolkata
       TZ: Asia/Kolkata
@@ -72,7 +72,7 @@ networks:
 
 volumes:
   mysql_data:
-    name: leadflow_mysql_data
+    name: "${MYSQL_VOLUME_NAME:-leadflow_mysql_data}"
 
   n8n_data:
-    name: leadflow_n8n_rotated_data
+    name: "${N8N_VOLUME_NAME:-leadflow_n8n_rotated_data}"
