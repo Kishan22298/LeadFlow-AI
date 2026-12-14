@@ -257,13 +257,15 @@ The base Compose file does not publish MySQL to the host. For local development 
 
 Complete the initial n8n owner setup in the browser.
 
+For local development, n8n uses `http://localhost:5678/` for both its editor base URL and webhook URL. No public URL or cloud deployment is required in this phase.
+
 ### Persistent storage
 
 Docker Compose creates two independent named volumes:
 
 - `leadflow_mysql_data` — MySQL database files.
 
-- `leadflow_n8n_data` — n8n configuration, workflows and SQLite database.
+- `leadflow_n8n_rotated_data` — n8n configuration, workflows and SQLite database.
 
 n8n uses its own storage. It does not share the LeadFlow application database.
 
