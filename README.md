@@ -347,9 +347,9 @@ Expected:
 
 {
 
-&#x20; "service": "leadflow-api",
+ "service": "leadflow-api",
 
-&#x20; "status": "UP"
+ "status": "UP"
 
 }
 
@@ -369,9 +369,9 @@ Expected:
 
 {
 
-&#x20; "status": "UP",
+ "status": "UP",
 
-&#x20; "database": "leadflow"
+ "database": "leadflow"
 
 }
 
@@ -514,7 +514,7 @@ Expected:
 
 {
 
-&#x20; "status": "ok"
+ "status": "ok"
 
 }
 
