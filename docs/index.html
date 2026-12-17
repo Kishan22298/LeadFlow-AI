@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LeadFlow AI is a student-built prototype exploring AI-powered WhatsApp enquiry handling, lead qualification and admissions workflows.">
+  <meta name="theme-color" content="#101827">
+  <title>LeadFlow AI | Intelligent Admissions Conversations</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827;
+      --panel: #172337;
+      --text: #f3f6fc;
+      --muted: #aab7ca;
+      --accent: #75e0bd;
+      --line: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 85% 10%, #23463f 0, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: min(1080px, 90%);
+      margin: auto;
+    }
+
+    header {
+      padding: 25px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .tag {
+      color: var(--accent);
+      border: 1px solid rgba(117,224,189,.35);
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: .8rem;
+    }
+
+    .hero {
+      padding: 105px 0 85px;
+      max-width: 790px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(2.7rem, 7vw, 5rem);
+      line-height: 1.08;
+      letter-spacing: -3px;
+      margin: 20px 0;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .button {
+      text-decoration: none;
+      padding: 12px 19px;
+      border-radius: 9px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #10251f;
+      border-color: var(--accent);
+    }
+
+    section { padding: 55px 0; }
+
+    h2 {
+      font-size: 2rem;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 700px;
+      margin-bottom: 28px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(23,35,55,.85);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 25px;
+    }
+
+    .card h3 { margin-top: 0; }
+
+    .card p, .muted { color: var(--muted); }
+
+    .tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tech span {
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .notice {
+      border-left: 3px solid var(--accent);
+      background: rgba(117,224,189,.07);
+      padding: 18px 22px;
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 50px;
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    @media (max-width: 650px) {
+      .hero { padding: 75px 0 55px; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { letter-spacing: -1.5px; }
+      .tag { font-size: .7rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav class="container">
+      <div class="brand">LeadFlow<span> AI</span></div>
+      <span class="tag">Student-built prototype</span>
+    </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero">
+        <div class="eyebrow">AI-powered sales automation</div>
+
+        <h1>
+          Turn enquiries into
+          <span>meaningful conversations.</span>
+        </h1>
+
+        <p>
+          LeadFlow AI is a student-built software prototype exploring
+          intelligent WhatsApp enquiry handling and admissions workflows
+          for educational service providers.
+        </p>
+
+        <div class="actions">
+          <a class="button primary"
+             href="https://github.com/Kishan22298/LeadFlow-AI"
+             target="_blank" rel="noopener noreferrer">
+            View project on GitHub →
+          </a>
+          <a class="button" href="#about">Explore the project</a>
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>What is LeadFlow AI?</h2>
+        <p class="section-intro">
+          A prototype for managing the journey from a student's first
+          enquiry to course discovery and counsellor assistance.
+        </p>
+
+        <div class="grid">
+          <article class="card">
+            <h3>Conversational enquiries</h3>
+            <p>
+              Explore how an AI-assisted workflow can understand student
+              enquiries and maintain conversation context.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Lead qualification</h3>
+            <p>
+              Organize prospective-student information and support
+              structured lead qualification.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Course discovery</h3>
+            <p>
+              Use an authoritative course catalogue to provide consistent
+              course information and recommendations.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Counsellor assistance</h3>
+            <p>
+              Explore escalation workflows that allow a human counsellor
+              to take over a conversation when needed.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Technology</h2>
+        <p class="section-intro">
+          The prototype uses a Java backend, a web dashboard and
+          external AI and messaging integrations.
+        </p>
+
+        <div class="tech">
+          <span>Java</span>
+          <span>Spring Boot</span>
+          <span>React</span>
+          <span>MySQL</span>
+          <span>Google Gemini</span>
+          <span>Kipps.AI</span>
+          <span>Docker</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Project status</h2>
+        <div class="notice">
+          LeadFlow AI is an active development and hackathon prototype.
+          Messaging automation, live WhatsApp delivery and AI handoff
+          are subject to integration testing. This website does not
+          offer live admissions services or represent a registered
+          educational institution.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      LeadFlow AI · Student-built software prototype ·
+      <a href="https://github.com/Kishan22298/LeadFlow-AI">
+        GitHub repository
+      </a>
+    </div>
+  </footer>
+</body>
+</html>
