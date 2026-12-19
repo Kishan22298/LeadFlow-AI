@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
 
@@ -113,90 +113,114 @@ class KippsContactsClientTest {
     }
 
     @Test
-    void createsContactSuccessfully() {
+void createsContactSuccessfully() {
 
-        Map<String, Object> payload = Map.of(
-                "first_name", "Kishan",
-                "last_name", "Kumar",
-                "phone_number", PHONE,
-                "email", "kishan@example.com",
-                "source", "WHATSAPP"
-        );
+    Map<String, Object> payload = Map.of(
+            "first_name", "Kishan",
+            "last_name", "Kumar",
+            "phone_number", PHONE,
+            "email", "kishan@example.com",
+            "source", "WHATSAPP",
+            "custom_fields", Map.of(
+                    "LeadFlow ID", "leadflow-test-001",
+                    "Lead Score", new BigDecimal("87.50"),
+                    "Preferred Language", "English",
+                    "Sales Stage", "QUALIFIED"
+            )
+    );
 
-        server.expect(requestTo(
-                        BASE_URL + CONTACT_PATH
-                ))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(header(
-                        "Authorization",
-                        "Api-Key " + API_KEY
-                ))
-                .andExpect(content().json("""
-                        {
-                            "first_name": "Kishan",
-                            "last_name": "Kumar",
-                            "phone_number": "+919876543210",
-                            "email": "kishan@example.com",
-                            "source": "WHATSAPP"
+    server.expect(requestTo(
+                    BASE_URL + CONTACT_PATH
+            ))
+            .andExpect(method(HttpMethod.POST))
+            .andExpect(header(
+                    "Authorization",
+                    "Api-Key " + API_KEY
+            ))
+            .andExpect(content().json("""
+                    {
+                        "first_name": "Kishan",
+                        "last_name": "Kumar",
+                        "phone_number": "+919876543210",
+                        "email": "kishan@example.com",
+                        "source": "WHATSAPP",
+                        "custom_fields": {
+                            "LeadFlow ID": "leadflow-test-001",
+                            "Lead Score": 87.50,
+                            "Preferred Language": "English",
+                            "Sales Stage": "QUALIFIED"
                         }
-                        """))
-                .andRespond(withStatus(HttpStatus.CREATED)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body("""
-                                {
-                                    "id": "%s",
-                                    "phone_number": "%s",
-                                    "first_name": "Kishan"
-                                }
-                                """.formatted(CONTACT_ID, PHONE)
-                        ));
+                    }
+                    """))
+            .andRespond(withStatus(HttpStatus.CREATED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("""
+                            {
+                                "id": "%s",
+                                "phone_number": "%s",
+                                "first_name": "Kishan"
+                            }
+                            """.formatted(CONTACT_ID, PHONE)
+                    ));
 
-        Map<String, Object> response =
-                client.createContact(payload);
+    Map<String, Object> response =
+            client.createContact(payload);
 
-        assertEquals(CONTACT_ID, response.get("id"));
+    assertEquals(CONTACT_ID, response.get("id"));
 
-        server.verify();
-    }
+    server.verify();
+}
 
-    @Test
-    void updatesExistingContactUsingPatch() {
+@Test
+void updatesExistingContactUsingPatch() {
 
-        Map<String, Object> payload = Map.of(
-                "first_name", "Kishan",
-                "tags", java.util.List.of("JAVA_INTERESTED")
-        );
+    Map<String, Object> payload = Map.of(
+            "first_name", "Kishan",
+            "tags", java.util.List.of("JAVA_INTERESTED"),
+            "custom_fields", Map.of(
+                    "LeadFlow ID", "leadflow-test-002",
+                    "Lead Score", new BigDecimal("62.00"),
+                    "Preferred Language", "Hindi",
+                    "Sales Stage", "CONTACTED"
+            )
+    );
 
-        server.expect(requestTo(
-                        BASE_URL + CONTACT_PATH + CONTACT_ID + "/"
-                ))
-                .andExpect(method(HttpMethod.PATCH))
-                .andExpect(header(
-                        "Authorization",
-                        "Api-Key " + API_KEY
-                ))
-                .andExpect(content().json("""
-                        {
-                            "first_name": "Kishan",
-                            "tags": ["JAVA_INTERESTED"]
+    server.expect(requestTo(
+                    BASE_URL + CONTACT_PATH + CONTACT_ID + "/"
+            ))
+            .andExpect(method(HttpMethod.PATCH))
+            .andExpect(header(
+                    "Authorization",
+                    "Api-Key " + API_KEY
+            ))
+            .andExpect(content().json("""
+                    {
+                        "first_name": "Kishan",
+                        "tags": ["JAVA_INTERESTED"],
+                        "custom_fields": {
+                            "LeadFlow ID": "leadflow-test-002",
+                            "Lead Score": 62.00,
+                            "Preferred Language": "Hindi",
+                            "Sales Stage": "CONTACTED"
                         }
-                        """))
-                .andRespond(withSuccess("""
-                        {
-                            "id": "%s",
-                            "first_name": "Kishan"
-                        }
-                        """.formatted(CONTACT_ID),
-                        MediaType.APPLICATION_JSON
-                ));
+                    }
+                    """))
+            .andRespond(withSuccess("""
+                    {
+                        "id": "%s",
+                        "first_name": "Kishan"
+                    }
+                    """.formatted(CONTACT_ID),
+                    MediaType.APPLICATION_JSON
+            ));
 
-        Map<String, Object> response =
-                client.updateContact(CONTACT_ID, payload);
+    Map<String, Object> response =
+            client.updateContact(CONTACT_ID, payload);
 
-        assertEquals(CONTACT_ID, response.get("id"));
+    assertEquals(CONTACT_ID, response.get("id"));
 
-        server.verify();
-    }
+    server.verify();
+}
 
     @Test
     void rejectsContactCreationWithoutPhoneNumber() {

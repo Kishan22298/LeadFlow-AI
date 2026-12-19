@@ -27,11 +27,22 @@ public class KippsContactMapper {
             "MCP"
     );
 
+    private static final Set<String> SUPPORTED_SALES_STAGES = Set.of(
+            "NEW",
+            "CONTACTED",
+            "QUALIFYING",
+            "QUALIFIED",
+            "CONVERTED",
+            "LOST"
+    );
+
     /**
      * Maps LeadFlow lead data into the documented Kipps contact request.
      *
-     * Null or blank optional fields are omitted to avoid accidentally
-     * overwriting existing Kipps contact information during PATCH.
+     * Optional fields are omitted when unavailable. This avoids accidentally
+     * overwriting existing Kipps contact information with null or blank data.
+     *
+     * Custom fields use their exact Kipps display names as keys.
      */
     public Map<String, Object> toContactPayload(Lead lead) {
 
@@ -51,6 +62,7 @@ public class KippsContactMapper {
 
         Map<String, Object> payload = new LinkedHashMap<>();
 
+        // Standard Kipps contact fields.
         payload.put("phone_number", phoneNumber);
 
         putIfPresent(payload, "first_name", lead.getFirstName());
@@ -65,6 +77,39 @@ public class KippsContactMapper {
             if (SUPPORTED_SOURCES.contains(source)) {
                 payload.put("source", source);
             }
+        }
+
+        // Kipps custom fields.
+        Map<String, Object> customFields = new LinkedHashMap<>();
+
+        putIfPresent(
+                customFields,
+                "LeadFlow ID",
+                lead.getId()
+        );
+
+        if (lead.getLeadScore() != null) {
+            customFields.put("Lead Score", lead.getLeadScore());
+        }
+
+        putIfPresent(
+                customFields,
+                "Preferred Language",
+                lead.getPreferredLanguage()
+        );
+
+        String salesStage = normalize(lead.getLeadStatus());
+
+        if (salesStage != null) {
+            salesStage = salesStage.toUpperCase(Locale.ROOT);
+
+            if (SUPPORTED_SALES_STAGES.contains(salesStage)) {
+                customFields.put("Sales Stage", salesStage);
+            }
+        }
+
+        if (!customFields.isEmpty()) {
+            payload.put("custom_fields", customFields);
         }
 
         return payload;
