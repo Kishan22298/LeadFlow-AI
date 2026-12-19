@@ -61,11 +61,14 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf
-            .csrfTokenRepository(csrfTokenRepository)
-            .csrfTokenRequestHandler(
-                    new CsrfTokenRequestAttributeHandler()
-                )
-        )
+    .csrfTokenRepository(csrfTokenRepository)
+    .csrfTokenRequestHandler(
+        new CsrfTokenRequestAttributeHandler()
+    )
+    .ignoringRequestMatchers(
+        "/api/v1/integrations/kipps/inbound"
+    )
+)
             .securityContext(context -> context
                 .securityContextRepository(securityContextRepository)
             )
@@ -99,6 +102,11 @@ public class SecurityConfig {
                     "/api/v1/admin",
                     "/api/v1/admin/**"
                 ).hasRole("ADMIN")
+
+                .requestMatchers(
+    HttpMethod.POST,
+    "/api/v1/integrations/kipps/inbound"
+).permitAll()
 
                 .anyRequest().authenticated()
             )
