@@ -3,7 +3,7 @@ package ai.leadflow.api.integration.kipps;
 import ai.leadflow.api.lead.Lead;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import java.util.List;
 import java.lang.reflect.Constructor;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -45,12 +45,18 @@ class KippsContactMapperTest {
         assertEquals("WHATSAPP", payload.get("source"));
 
         assertEquals(
+        List.of("leadflow-managed"),
+        payload.get("tags")
+        );
+
+        assertEquals(
                 Set.of(
                         "phone_number",
                         "first_name",
                         "last_name",
                         "email",
-                        "source"
+                        "source",
+                        "tags"
                 ),
                 payload.keySet()
         );

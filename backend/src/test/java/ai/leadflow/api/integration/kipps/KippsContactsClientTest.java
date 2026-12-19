@@ -222,6 +222,58 @@ void updatesExistingContactUsingPatch() {
     server.verify();
 }
 
+@Test
+void retrievesExistingContactWithTagsAndCustomFields() {
+
+    server.expect(requestTo(
+                    BASE_URL + CONTACT_PATH + CONTACT_ID + "/"
+            ))
+            .andExpect(method(HttpMethod.GET))
+            .andExpect(header(
+                    "Authorization",
+                    "Api-Key " + API_KEY
+            ))
+            .andRespond(withSuccess("""
+                    {
+                        "id": "%s",
+                        "phone_number": "%s",
+                        "tags": [
+                            {
+                                "id": "tag-001",
+                                "name": "leadflow-managed"
+                            },
+                            {
+                                "id": "tag-002",
+                                "name": "leadflow-p0-test"
+                            }
+                        ],
+                        "custom_fields": {
+                            "Course Interest": "Java Spring Boot",
+                            "Lead Category": "New Lead"
+                        }
+                    }
+                    """.formatted(CONTACT_ID, PHONE),
+                    MediaType.APPLICATION_JSON
+            ));
+
+    Map<String, Object> response =
+            client.getContactById(CONTACT_ID);
+
+    assertEquals(CONTACT_ID, response.get("id"));
+
+    assertInstanceOf(
+            java.util.List.class,
+            response.get("tags")
+    );
+
+    assertInstanceOf(
+            Map.class,
+            response.get("custom_fields")
+    );
+
+    server.verify();
+}
+
     @Test
     void rejectsContactCreationWithoutPhoneNumber() {
 

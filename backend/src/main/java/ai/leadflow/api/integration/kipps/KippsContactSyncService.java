@@ -9,6 +9,11 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Service
 public class KippsContactSyncService {
@@ -165,11 +170,16 @@ public class KippsContactSyncService {
             if (externalContactId != null
                     && !externalContactId.isBlank()) {
 
-                // Known contact: update directly using its persisted UUID.
-                contactsClient.updateContact(
-                        externalContactId,
-                        payload
-                );
+                Map<String, Object> existingContact =
+        contactsClient.getContactById(externalContactId);
+
+Map<String, Object> updatePayload =
+        mergeExistingContactData(existingContact, payload);
+
+contactsClient.updateContact(
+        externalContactId,
+        updatePayload
+);
 
             } else {
 
@@ -181,10 +191,16 @@ public class KippsContactSyncService {
 
                     externalContactId = matchingContact.get();
 
-                    contactsClient.updateContact(
-                            externalContactId,
-                            payload
-                    );
+                    Map<String, Object> existingContact =
+        contactsClient.getContactById(externalContactId);
+
+Map<String, Object> updatePayload =
+        mergeExistingContactData(existingContact, payload);
+
+contactsClient.updateContact(
+        externalContactId,
+        updatePayload
+);
 
                 } else {
 
@@ -267,6 +283,101 @@ public class KippsContactSyncService {
             );
         }
     }
+
+    /**
+ * Merges LeadFlow-managed fields into an existing Kipps contact.
+ *
+ * Existing custom fields are preserved unless LeadFlow supplies
+ * an updated value for the same field.
+ *
+ * Existing tags are preserved and LeadFlow's managed tag is added.
+ */
+private Map<String, Object> mergeExistingContactData(
+        Map<String, Object> existingContact,
+        Map<String, Object> leadPayload
+) {
+
+    if (existingContact == null || leadPayload == null) {
+        throw new IllegalStateException(
+                "Cannot merge an empty Kipps contact or LeadFlow payload."
+        );
+    }
+
+    Map<String, Object> mergedPayload =
+            new LinkedHashMap<>(leadPayload);
+
+    // Preserve existing custom fields.
+    Map<String, Object> mergedCustomFields =
+            new LinkedHashMap<>();
+
+    mergeCustomFields(
+            existingContact.get("custom_fields"),
+            mergedCustomFields
+    );
+
+    // LeadFlow values take precedence for fields it manages.
+    mergeCustomFields(
+            leadPayload.get("custom_fields"),
+            mergedCustomFields
+    );
+
+    if (!mergedCustomFields.isEmpty()) {
+        mergedPayload.put("custom_fields", mergedCustomFields);
+    }
+
+    // Preserve existing tags and add LeadFlow-managed tags.
+    Set<String> mergedTags = new LinkedHashSet<>();
+
+    addTagNames(existingContact.get("tags"), mergedTags);
+    addTagNames(leadPayload.get("tags"), mergedTags);
+
+    if (!mergedTags.isEmpty()) {
+        mergedPayload.put("tags", new ArrayList<>(mergedTags));
+    }
+
+    return mergedPayload;
+}
+
+private void mergeCustomFields(
+        Object source,
+        Map<String, Object> target
+) {
+
+    if (!(source instanceof Map<?, ?> fields)) {
+        return;
+    }
+
+    for (Map.Entry<?, ?> entry : fields.entrySet()) {
+        if (entry.getKey() instanceof String fieldName) {
+            target.put(fieldName, entry.getValue());
+        }
+    }
+}
+
+private void addTagNames(
+        Object source,
+        Set<String> target
+) {
+
+    if (!(source instanceof Iterable<?> tags)) {
+        return;
+    }
+
+    for (Object tag : tags) {
+
+        if (tag instanceof String tagName
+                && !tagName.isBlank()) {
+
+            target.add(tagName);
+        }
+        else if (tag instanceof Map<?, ?> tagObject
+                && tagObject.get("name") instanceof String tagName
+                && !tagName.isBlank()) {
+
+            target.add(tagName);
+        }
+    }
+}
 
     /**
      * Retry network/server failures and selected transient HTTP responses.

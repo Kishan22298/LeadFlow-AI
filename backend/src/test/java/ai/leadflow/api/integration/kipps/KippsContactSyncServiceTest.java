@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -41,10 +42,16 @@ class KippsContactSyncServiceTest {
     private Lead lead;
 
     private final Map<String, Object> payload = Map.of(
-            "phone_number", PHONE,
-            "first_name", "Kishan",
-            "source", "WHATSAPP"
-    );
+        "phone_number", PHONE,
+        "first_name", "Kishan",
+        "source", "WHATSAPP",
+        "tags", List.of("leadflow-managed"),
+        "custom_fields", Map.of(
+                "LeadFlow ID", LEAD_ID,
+                "Lead Score", 0,
+                "Sales Stage", "NEW"
+        )
+);
 
     @BeforeEach
     void setUp() {
@@ -123,6 +130,9 @@ class KippsContactSyncServiceTest {
                         )
                 ));
 
+        when(contactsClient.getContactById(CONTACT_ID))
+        .thenReturn(existingContactDetails());
+
         var result = syncService.syncLead(
                 INSTITUTION_ID,
                 LEAD_ID
@@ -132,9 +142,35 @@ class KippsContactSyncServiceTest {
         assertEquals(CONTACT_ID, result.externalContactId());
 
         verify(contactsClient).updateContact(
-                CONTACT_ID,
-                payload
-        );
+        eq(CONTACT_ID),
+        argThat(updatePayload -> {
+
+            Object fieldsObject = updatePayload.get("custom_fields");
+            Object tagsObject = updatePayload.get("tags");
+
+            if (!(fieldsObject instanceof Map<?, ?> fields)
+                    || !(tagsObject instanceof List<?> tags)) {
+                return false;
+            }
+
+            return "Java Spring Boot".equals(
+                    fields.get("Course Interest")
+            )
+                    && "New Lead".equals(
+                    fields.get("Lead Category")
+            )
+                    && "English".equals(
+                    fields.get("Preferred Language")
+            )
+                    && LEAD_ID.equals(
+                    fields.get("LeadFlow ID")
+            )
+                    && tags.contains("existing-campaign")
+                    && tags.contains("leadflow-managed");
+        })
+);
+
+        verify(contactsClient).getContactById(CONTACT_ID);
 
         verify(contactsClient, never())
                 .createContact(any());
@@ -162,6 +198,9 @@ verify(stateStore, never())
         when(contactsClient.findContactIdByPhone(PHONE))
                 .thenReturn(Optional.of(CONTACT_ID));
 
+        when(contactsClient.getContactById(CONTACT_ID))
+        .thenReturn(existingContactDetails());
+
         var result = syncService.syncLead(
                 INSTITUTION_ID,
                 LEAD_ID
@@ -171,9 +210,11 @@ verify(stateStore, never())
         assertEquals(CONTACT_ID, result.externalContactId());
 
         verify(contactsClient).updateContact(
-                CONTACT_ID,
-                payload
+        eq(CONTACT_ID),
+        anyMap()
         );
+
+        verify(contactsClient).getContactById(CONTACT_ID);
 
         verify(contactsClient, never())
                 .createContact(any());
@@ -421,4 +462,22 @@ verify(stateStore, never())
                 any()
         );
     }
+
+    private Map<String, Object> existingContactDetails() {
+
+    return Map.of(
+            "id", CONTACT_ID,
+            "tags", List.of(
+                    Map.of(
+                            "id", "tag-existing",
+                            "name", "existing-campaign"
+                    )
+            ),
+            "custom_fields", Map.of(
+                    "Course Interest", "Java Spring Boot",
+                    "Lead Category", "New Lead",
+                    "Preferred Language", "English"
+            )
+    );
+}
 }

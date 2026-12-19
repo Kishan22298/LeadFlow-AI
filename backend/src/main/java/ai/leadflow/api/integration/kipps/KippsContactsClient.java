@@ -127,6 +127,40 @@ public class KippsContactsClient {
     }
 
     /**
+ * Fetches a complete Kipps contact by its external UUID.
+ *
+ * Used before PATCH to preserve existing custom fields and tags.
+ */
+public Map<String, Object> getContactById(String externalContactId) {
+
+    if (externalContactId == null || externalContactId.isBlank()) {
+        throw new IllegalArgumentException(
+                "Kipps external contact ID is required."
+        );
+    }
+
+    requireApiKey();
+
+    Map<String, Object> response = restClient.get()
+            .uri(CONTACTS_PATH + "{id}/", externalContactId)
+            .header(
+                    HttpHeaders.AUTHORIZATION,
+                    "Api-Key " + apiKey
+            )
+            .accept(MediaType.APPLICATION_JSON)
+            .retrieve()
+            .body(RESPONSE_TYPE);
+
+    if (response == null) {
+        throw new IllegalStateException(
+                "Kipps returned an empty contact detail response."
+        );
+    }
+
+    return response;
+}
+
+    /**
      * Create a new Kipps contact.
      *
      * The phone_number field is mandatory.

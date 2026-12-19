@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 
 @Component
 public class KippsContactMapper {
@@ -64,6 +65,8 @@ public class KippsContactMapper {
 
         // Standard Kipps contact fields.
         payload.put("phone_number", phoneNumber);
+        // Mark contacts synchronized by LeadFlow.
+        payload.put("tags", List.of("leadflow-managed"));
 
         putIfPresent(payload, "first_name", lead.getFirstName());
         putIfPresent(payload, "last_name", lead.getLastName());
